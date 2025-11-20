@@ -1,0 +1,83 @@
+
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.dll
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Jupyter / IPython
+.ipynb_checkpoints/
+
+# PyTorch artifacts
+*.pt
+*.pth
+*.onnx
+
+# TensorBoard logs
+logs/
+logs/**
+
+# RL training artifacts
+results/
+results/**
+*.monitor.csv
+
+# Replay buffers (if saved)
+*.buffer
+*.rb
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.cache
+*.DS_Store
+
+# Editor / IDE files
+.vscode/
+.vscode/*
+.idea/
+*.swp
+*.swo
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Python packaging
+*.egg
+Pipfile.lock
+
+# OS-specific files
+Thumbs.db
+Desktop.ini
+
+# -----------------------------------------------------------
+# Project-specific ignored content
+# -----------------------------------------------------------
+
+# DO NOT TRACK MODELS (your request)
+models/
+models/*
+models/checkpoints/
+models/checkpoints/*
+
+# Videos / renders (if saved)
+videos/
+videos/*
+
+# Render cache (if any)
+render_output/
+render_cache/
+
+# Auto-generated configs
+config_backup.txt

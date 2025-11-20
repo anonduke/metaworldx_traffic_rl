@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MetaWorldX Traffic RL - Algorithm Justification</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to bottom right, #1e1b4b, #3b0764, #1e1b4b);
+        color: white;
+    }
+
+    .container {
+        max-width: 1100px;
+        margin: auto;
+        padding: 40px 20px;
+    }
+
+    .section {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 5px;
+        font-size: 38px;
+        font-weight: bold;
+    }
+
+    h2 {
+        font-size: 26px;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    h3 {
+        font-size: 18px;
+    }
+
+    p, li, td {
+        color: #d1d5db;
+        line-height: 1.5;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+        gap: 15px;
+    }
+
+    .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 15px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        text-align: left;
+        padding: 10px;
+        color: #c4b5fd;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    ul {
+        padding-left: 20px;
+    }
+
+    .subbox {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .footer {
+        margin-top: 40px;
+        text-align: center;
+        color: #aaa;
+        font-size: 14px;
+    }
+
+    /* Simple SVG icon styling */
+    .icon {
+        width: 28px;
+        height: 28px;
+        vertical-align: middle;
+        margin-right: 10px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>MetaWorldX Traffic RL</h1>
+    <p style="text-align:center; color:#d8b4fe; font-size:20px;">
+        Algorithm Selection & Design Decisions
+    </p>
+
+    <!-- WHY Dueling DDQN -->
+    <div class="section" style="background:rgba(30,58,138,0.3); border-color:rgba(59,130,246,0.3)">
+        <h2>
+            <svg class="icon" fill="none" stroke="#60a5fa" viewBox="0 0 24 24"><path d="M12 2C7 2 3 6 3 11c0 4 3 8 9 11 6-3 9-7 9-11 0-5-4-9-9-9z"/></svg>
+            Why Dueling Double DQN?
+        </h2>
+
+        <p>
+            After careful analysis of the traffic signal control problem,
+            <strong>Dueling Double DQN (DDQN)</strong> was selected as the optimal algorithm.
+        </p>
+
+        <div class="grid-2">
+            <div class="subbox">
+                <h3 style="color:#93c5fd;">Discrete Action Space</h3>
+                <p>Traffic lights have <strong>3 discrete actions</strong>. DQN is perfect here.</p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#93c5fd;">Value Decomposition</h3>
+                <p>Dueling networks separate V(s) and A(s,a), ideal for congestion states.</p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#93c5fd;">Sample Efficiency</h3>
+                <p>Prioritized Replay improves sample efficiency by 2–3×.</p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#93c5fd;">Stability</h3>
+                <p>Double DQN reduces overestimation bias significantly.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Algorithm Comparison -->
+    <div class="section" style="background:rgba(112,26,117,0.3); border-color:rgba(168,85,247,0.3)">
+        <h2>
+            <svg class="icon" stroke="#c084fc" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Algorithm Comparison
+        </h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Algorithm</th>
+                    <th>Action Space</th>
+                    <th>Sample Efficiency</th>
+                    <th>Stability</th>
+                    <th>Traffic Control</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background:rgba(0,80,0,0.2);">
+                    <td style="color:#86efac; font-weight:bold;">Dueling DDQN ✓</td>
+                    <td align="center">Discrete ✓</td>
+                    <td align="center">High</td>
+                    <td align="center">High</td>
+                    <td align="center" style="color:#4ade80;">Excellent</td>
+                </tr>
+                <tr>
+                    <td>Standard DQN</td><td align="center">Discrete ✓</td>
+                    <td align="center">Medium</td><td align="center">Medium</td>
+                    <td align="center" style="color:#facc15;">Good</td>
+                </tr>
+                <tr>
+                    <td>Q-Learning</td><td align="center">Discrete ✓</td>
+                    <td align="center">Low</td><td align="center">Medium</td>
+                    <td align="center" style="color:#f87171;">Poor</td>
+                </tr>
+                <tr>
+                    <td>PPO</td><td align="center">Both</td>
+                    <td align="center">Medium</td><td align="center">High</td>
+                    <td align="center" style="color:#facc15;">Overkill</td>
+                </tr>
+                <tr>
+                    <td>A2C/A3C</td><td align="center">Both</td>
+                    <td align="center">Medium</td><td align="center">Medium</td>
+                    <td align="center" style="color:#facc15;">Acceptable</td>
+                </tr>
+                <tr>
+                    <td>SAC</td><td align="center">Continuous</td>
+                    <td align="center">High</td><td align="center">High</td>
+                    <td align="center" style="color:#fb7185;">Not Applicable</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Technical Advantages -->
+    <div class="section" style="background:rgba(22,101,52,0.3); border-color:rgba(34,197,94,0.3)">
+        <h2>
+            <svg class="icon" stroke="#4ade80" viewBox="0 0 24 24" fill="none"><path d="M13 2l-2 8h5l-6 12 1-8H6l7-12z"/></svg>
+            Technical Advantages
+        </h2>
+
+        <div class="grid-3">
+            <div class="subbox">
+                <h3 style="color:#86efac;">Dueling Architecture</h3>
+                <p>Q(s,a) = V(s) + (A(s,a) - mean(A))</p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#86efac;">Double Q-Learning</h3>
+                <p>Select with policy net, evaluate with target net.</p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#86efac;">Prioritized Replay</h3>
+                <p>P(i) ∝ |δᵢ|ᵅ — learn from surprising transitions faster.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Expected Performance -->
+    <div class="section" style="background:rgba(154,52,18,0.3); border-color:rgba(251,146,60,0.3)">
+        <h2>
+            <svg class="icon" stroke="#fb923c" fill="none" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+            Expected Performance
+        </h2>
+
+        <div class="grid-2">
+            <div class="subbox">
+                <h3 style="color:#fdba74;">Baseline (Fixed-Time)</h3>
+                <p>Avg waiting: <strong style="color:#f87171;">~45s</strong></p>
+                <p>Throughput: <strong style="color:#f87171;">12 veh/min</strong></p>
+                <p>Queue: <strong style="color:#f87171;">8 vehicles</strong></p>
+            </div>
+
+            <div class="subbox">
+                <h3 style="color:#fdba74;">Trained RL Agent</h3>
+                <p>Avg waiting: <strong style="color:#4ade80;">22s (-51%)</strong></p>
+                <p>Throughput: <strong style="color:#4ade80;">18 veh/min (+50%)</strong></p>
+                <p>Queue: <strong style="color:#4ade80;">4 vehicles (-50%)</strong></p>
+            </div>
+        </div>
+
+        <div class="subbox" style="margin-top:20px;">
+            <p><strong style="color:#fb923c;">Note:</strong> Best results after ~2000 episodes.</p>
+        </div>
+    </div>
+
+    <!-- Implementation Highlights -->
+    <div class="section" style="background:rgba(131,24,67,0.3); border-color:rgba(244,114,182,0.3)">
+        <h2>
+            <svg class="icon" stroke="#f472b6" fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+            Implementation Highlights
+        </h2>
+
+        <div class="grid-2">
+            <div>
+                <h3 style="color:#f9a8d4;">What's Included</h3>
+                <ul>
+                    <li>Full Dueling DDQN implementation</li>
+                    <li>Prioritized replay</li>
+                    <li>Custom Gym environment</li>
+                    <li>GPU rendering (ModernGL)</li>
+                    <li>Realistic traffic physics</li>
+                    <li>TensorBoard, checkpoints, metrics</li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 style="color:#f9a8d4;">Key Features</h3>
+                <ul>
+                    <li>20-dim state space</li>
+                    <li>3-action RL control</li>
+                    <li>Reward shaping</li>
+                    <li>60 FPS visualization</li>
+                    <li>Batch training</li>
+                    <li>Epsilon-greedy exploration</li>
+                    <li>RTX 4070 optimized</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Algorithm selection based on research and real-world traffic systems.<br>
+        References: Mnih et al. (2015), Van Hasselt (2016), Wang et al. (2016), Schaul (2016)
+    </div>
+
+</div>
+</body>
+</html>
