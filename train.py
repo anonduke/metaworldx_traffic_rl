@@ -14,8 +14,8 @@ import matplotlib.pyplot as plt
 import sys
 sys.path.append('src')
 
-from traffic_env import TrafficEnvWrapper
-from dqn_agent import DQNAgent
+from src.environment.traffic_env import TrafficEnvWrapper
+from src.agent.dqn_agent import DQNAgent
 from config import rl_config as cfg, log_config as log_cfg, print_config
 
 

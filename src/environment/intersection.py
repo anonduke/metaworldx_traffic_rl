@@ -267,14 +267,16 @@ class Intersection:
     def calculate_reward(self):
         from config import rl_config as rlc
         
-        wait = self.vehicle_manager.get_total_waiting_time()
-        q = sum(self.vehicle_manager.get_queue_lengths().values())
+        # Normalize metrics
+        wait = self.vehicle_manager.get_average_waiting_time()  # Use average, not total
+        q = sum(self.vehicle_manager.get_queue_lengths().values()) / 4.0  # Average queue
+        throughput_rate = self.total_throughput / max(self.simulation_time, 1.0) * 60.0
         
         reward = (
             rlc.REWARD_WAIT_TIME_WEIGHT * wait +
             rlc.REWARD_QUEUE_WEIGHT * q +
-            rlc.REWARD_THROUGHPUT_WEIGHT * self.vehicle_manager.total_completed +
-            rlc.REWARD_SWITCH_PENALTY * self.traffic_lights.total_switches
+            rlc.REWARD_THROUGHPUT_WEIGHT * (throughput_rate / 20.0) +  # Normalize
+            rlc.REWARD_SWITCH_PENALTY * (self.traffic_lights.total_switches / 100.0)  # Normalize
         )
         
         return reward
@@ -335,19 +337,62 @@ class Intersection:
             return ahead.position[0] - v.position[0] - ahead.length/2 - v.length/2
         return 999
     
+    # def _has_passed_stop_line(self, v: Vehicle) -> bool:
+    #     """Check if vehicle has already passed its stop line (committed to intersection)"""
+    #     d = v.direction
+    #     x, y = v.position
+    #     s = self.stop_lines[d]
+        
+    #     if d == Direction.NORTH:    # moving DOWN, stop line below spawn
+    #         return y > s  # Past stop line if y is greater
+    #     elif d == Direction.SOUTH:  # moving UP, stop line above spawn
+    #         return y < s  # Past stop line if y is less
+    #     elif d == Direction.EAST:   # moving LEFT, stop line to the left
+    #         return x < s  # Past stop line if x is less
+    #     elif d == Direction.WEST:   # moving RIGHT, stop line to the right
+    #         return x > s  # Past stop line if x is greater
+        
+    #     return False
+    
+    def _compute_stop_lines(self):
+        half = cfg.INTERSECTION_SIZE / 2
+        offset = 10
+        return {
+            Direction.NORTH: half + offset,
+            Direction.SOUTH: -half - offset,
+            Direction.EAST: half + offset,
+            Direction.WEST: -half - offset,
+        }
+
     def _has_passed_stop_line(self, v: Vehicle) -> bool:
-        """Check if vehicle has already passed its stop line (committed to intersection)"""
         d = v.direction
         x, y = v.position
         s = self.stop_lines[d]
         
-        if d == Direction.NORTH:    # moving DOWN, stop line below spawn
-            return y > s  # Past stop line if y is greater
-        elif d == Direction.SOUTH:  # moving UP, stop line above spawn
-            return y < s  # Past stop line if y is less
-        elif d == Direction.EAST:   # moving LEFT, stop line to the left
-            return x < s  # Past stop line if x is less
-        elif d == Direction.WEST:   # moving RIGHT, stop line to the right
-            return x > s  # Past stop line if x is greater
+        if d == Direction.NORTH:
+            return y > s
+        elif d == Direction.SOUTH:
+            return y < s
+        elif d == Direction.EAST:
+            return x < s
+        elif d == Direction.WEST:
+            return x > s
+        
+        return False
+
+    def _approaching_stop_line(self, v: Vehicle) -> bool:
+        d = v.direction
+        x, y = v.position
+        s = self.stop_lines[d]
+        threshold = 30.0
+        
+        if d == Direction.NORTH:
+            return (y < s) and (y > s - threshold)
+        if d == Direction.SOUTH:
+            return (y > s) and (y < s + threshold)
+        if d == Direction.EAST:
+            return (x > s) and (x < s + threshold)
+        if d == Direction.WEST:
+            return (x < s) and (x > s - threshold)
         
         return False

@@ -4,6 +4,13 @@ from typing import Tuple
 from pathlib import Path
 
 
+
+# ==================== GLOBAL GPU DEVICE ====================
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print(f"🚀 [MetaWorldX Config] Using device: {DEVICE}")
+
+
+
 @dataclass
 class SimulationConfig:
     """Traffic Simulation Configuration"""
@@ -34,9 +41,9 @@ class SimulationConfig:
     
     # ==================== WORLD BOUNDS ====================
     WORLD_SIZE: float = 300.0         # Size of simulation world (meters from center)
-    LANE_WIDTH: float = 7          # Real road lane width (3.5m standard)
-    ROAD_WIDTH: float = 14          # 2 lanes = 7m total
-    INTERSECTION_SIZE: float = 30.0   # Smaller, realistic intersection
+    LANE_WIDTH: float = 7             # Real road lane width (3.5m standard)
+    ROAD_WIDTH: float = 14            # 2 lanes = 7m total
+    INTERSECTION_SIZE: float = 50.0   # Smaller, realistic intersection
     
 
 @dataclass
@@ -105,18 +112,21 @@ class RLConfig:
     EVAL_EPISODES: int = 10           # Number of episodes for evaluation
     
     # ==================== DEVICE CONFIGURATION ====================
-    @property
-    def DEVICE(self) -> torch.device:
-        """Automatically detect and use GPU if available"""
-        if torch.cuda.is_available():
-            return torch.device("cuda:0")
-        else:
-            return torch.device("cpu")
+    # @property
+    # def DEVICE(self) -> torch.device:
+    #     """Automatically detect and use GPU if available"""
+    #     if torch.cuda.is_available():
+    #         return torch.device("cuda:0")
+    #     else:
+    #         return torch.device("cpu")
     
-    @property
-    def USE_CUDA(self) -> bool:
-        """Check if CUDA is available"""
-        return torch.cuda.is_available()
+    # @property
+    # def USE_CUDA(self) -> bool:
+    #     """Check if CUDA is available"""
+    #     return torch.cuda.is_available()
+    # ==================== DEVICE CONFIGURATION ====================
+    DEVICE: torch.device = DEVICE
+    USE_CUDA: bool = torch.cuda.is_available()
 
 @dataclass
 class RenderConfig:
